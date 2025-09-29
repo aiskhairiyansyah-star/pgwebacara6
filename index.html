@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Map Flores Timur</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""/>
+    <!-- Leaflet Fullscreen Plugin CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/1.6.0/Control.FullScreen.min.css" 
+        integrity="sha512-3B1bClH3zGo1b9D3bB3fDRU4f9TqHwAR907fbB_p924i3Qo4KjDqjA/5b1Rz/0vnlU5XyQumX+x1pC49nS/Ew==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Leaflet Search Plugin CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-search@3.0.9/dist/leaflet-search.min.css" />
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        #map {
+            flex-grow: 1;
+            width: 100%;
+        }
+        /* Custom CSS for Bootstrap Popups */
+        .leaflet-popup-content-wrapper {
+            padding: 0;
+            border-radius: 8px;
+            background-color: transparent;
+            box-shadow: none;
+        }
+        .leaflet-popup-content {
+            margin: 0 !important;
+        }
+        .leaflet-popup-tip {
+            background: #343a40; /* Match dark header */
+        }
+
+        /* CSS for Injected Legends in Layer Control */
+        .leaflet-control-layers-overlays label {
+            display: block;
+            padding-bottom: 5px;
+        }
+        .legend-in-control {
+            padding-left: 22px; 
+            margin-top: 6px;
+            font-size: 13px;
+        }
+        .legend-in-control .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .legend-in-control .legend-item i {
+            width: 15px;
+            height: 15px;
+            margin-right: 6px;
+            border: 1px solid #555;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Flores Timur</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">Tentang</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- About Modal -->
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="aboutModalLabel">Tentang Web Map Ini</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p> Nama : Ais Khairiyansyah</p>
+            <p> NIM : 534465/SV/24045</p>
+            <p> Kelas : A</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+    <!-- Leaflet Fullscreen Plugin JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/1.6.0/Control.FullScreen.min.js" 
+        integrity="sha512-bC3eJ0s7IIn9zF8w+2/X3gG3tH84qO2Rj1oG2NnKz+vQnAD23Jg+c/7A/xQo2fAz3/U2v28QoMhP/DLQ==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- Leaflet Search Plugin JS -->
+    <script src="https://unpkg.com/leaflet-search@3.0.9/dist/leaflet-search.min.js"></script>
+
+    <script>
+        // 1. Inisialisasi Peta
+        var map = L.map('map', {
+            fullscreenControl: true
+        }).setView([-8.45, 122.98], 11);
+
+        // Membuat Pane untuk urutan layer
+        map.createPane('batasKecamatanPane');
+        map.getPane('batasKecamatanPane').style.zIndex = 400;
+        map.createPane('sungaiPane');
+        map.getPane('sungaiPane').style.zIndex = 410;
+        map.createPane('jalanPane');
+        map.getPane('jalanPane').style.zIndex = 420;
+        map.createPane('toponimiPane');
+        map.getPane('toponimiPane').style.zIndex = 430;
+
+        // 2. Menambahkan Basemaps
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        var esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        });
+
+        var baseMaps = {
+            "OpenStreetMap": osm,
+            "Satelit Esri": esriImagery
+        };
+
+        var overlayMaps = {};
+        var layerControl;
+
+        // --- Fungsi Logika Layer ---
+        function getWarnaPenduduk(p) {
+            return p > 30000 ? '#654321' : p > 15000 ? '#A0522D' : '#D2B48C';
+        }
+
+        function styleKecamatan(feature) {
+            var pendudukNumber = parseInt(feature.properties.Penduduk, 10) || 0;
+            return { fillColor: getWarnaPenduduk(pendudukNumber), weight: 1.5, opacity: 1, color: 'white', dashArray: '3', fillOpacity: 0.8 };
+        }
+
+        function onEachFeatureKecamatan(feature, layer) {
+            var props = feature.properties;
+            var popupContent = `
+                <div class="card" style="width: 250px; border-radius: 8px;">
+                  <div class="card-header bg-dark text-white" style="padding: .75rem 1rem;"><b>${props.WADMKC || 'Informasi Kecamatan'}</b></div>
+                  <div class="card-body" style="padding: .75rem 1rem;">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-people-fill"></i> Jumlah Penduduk</h6>
+                    <p class="card-text fs-5">${(parseInt(props.Penduduk, 10) || 0).toLocaleString('id-ID')}</p>
+                  </div>
+                </div>`;
+            layer.bindPopup(popupContent);
+            layer.bindTooltip(props.WADMKC, { sticky: true });
+        }
+
+        function styleJalan(feature) {
+            let weight = 1;
+            switch (feature.properties.NAMA_UNSUR) {
+                case 'Jalan Propinsi': weight = 3; break;
+                case 'Jalan Kabupaten': weight = 2; break;
+            }
+            return { color: "#FF0000", weight: weight, opacity: 0.9 };
+        }
+
+        // --- Fungsi untuk Membuat HTML Legenda ---
+        function getKecamatanLegendHTML() {
+            const grades = [0, 15000, 30000];
+            let html = '<div class="legend-in-control">';
+            grades.forEach((from, i) => {
+                const to = grades[i + 1];
+                html += `<div class="legend-item"><i style="background:${getWarnaPenduduk(from + 1)}"></i> <span>${from.toLocaleString('id-ID')}${to ? ' &ndash; ' + to.toLocaleString('id-ID') : '+'}</span></div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function getJalanLegendHTML() {
+            const jalanTipes = [
+                { nama: 'Jalan Propinsi', tinggi: '3px' },
+                { nama: 'Jalan Kabupaten', tinggi: '2px' },
+                { nama: 'Jalan Lain', tinggi: '1px' }
+            ];
+            let html = '<div class="legend-in-control">';
+            jalanTipes.forEach(tipe => {
+                html += `<div class="legend-item"><i style="background: #FF0000; height: ${tipe.tinggi}; border: none; align-self: center;"></i> <span>${tipe.nama}</span></div>`;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function getSungaiLegendHTML() {
+            let html = '<div class="legend-in-control">';
+            html += `<div class="legend-item"><i style="background: #0000FF; height: 2px; border: none; align-self: center;"></i> <span>Sungai</span></div>`;
+            html += '</div>';
+            return html;
+        }
+
+        // --- Memuat Semua Layer ---
+        fetch('Data/batas_kecamatan.geojson').then(r => r.json()).then(data => {
+            var kecamatanLayer = L.geoJson(data, { style: styleKecamatan, onEachFeature: onEachFeatureKecamatan, pane: 'batasKecamatanPane' });
+            overlayMaps["Penduduk Kecamatan"] = kecamatanLayer;
+            kecamatanLayer.addTo(map);
+            addLayerControl();
+
+            // Inisialisasi Search Control setelah layer target dimuat
+            var searchControl = new L.Control.Search({
+                layer: kecamatanLayer,
+                propertyName: 'WADMKC',
+                initial: false,
+                zoom: 13,
+                marker: false,
+                textPlaceholder: 'Cari Kecamatan...'
+            });
+            map.addControl(searchControl);
+        });
+
+        fetch('Data/jalan.geojson').then(r => r.json()).then(data => {
+            var layer = L.geoJson(data, { style: styleJalan, pane: 'jalanPane' });
+            overlayMaps["Jalan"] = layer;
+            layer.addTo(map);
+            addLayerControl();
+        });
+
+        fetch('Data/sungai.geojson').then(r => r.json()).then(data => {
+            var layer = L.geoJson(data, { style: { color: "#0000FF", weight: 2 }, pane: 'sungaiPane' });
+            overlayMaps["Sungai"] = layer;
+            layer.addTo(map);
+            addLayerControl();
+        });
+
+        fetch('Data/toponimi.geojson').then(r => r.json()).then(data => {
+            var layer = L.geoJson(data, { 
+                pane: 'toponimiPane',
+                onEachFeature: (f, l) => { 
+                    if (f.properties.NAMOBJ) { 
+                        l.bindPopup(`<div class="p-2"><div style="font-weight: bold;">${f.properties.NAMOBJ}</div><span class="badge bg-info text-dark">Toponimi</span></div>`); 
+                    } 
+                }
+            });
+            overlayMaps["Toponimi"] = layer;
+            layer.addTo(map);
+            addLayerControl();
+        });
+
+        // --- Logika Kontrol Layer & Injeksi Legenda ---
+        var layersAdded = 0;
+        function addLayerControl() {
+            layersAdded++;
+            if (layersAdded === 4) {
+                layerControl = L.control.layers(baseMaps, overlayMaps, { collapsed: false }).addTo(map);
+                injectLegends();
+            }
+        }
+
+        function injectLegends() {
+            setTimeout(() => {
+                const labels = document.querySelectorAll('.leaflet-control-layers-overlays label');
+                labels.forEach(label => {
+                    const layerNameSpan = label.querySelector('span');
+                    if (layerNameSpan) {
+                        const layerName = layerNameSpan.textContent.trim();
+                        let legendHtml = '';
+                        if (layerName === 'Penduduk Kecamatan') {
+                            legendHtml = getKecamatanLegendHTML();
+                        } else if (layerName === 'Jalan') {
+                            legendHtml = getJalanLegendHTML();
+                        } else if (layerName === 'Sungai') {
+                            legendHtml = getSungaiLegendHTML();
+                        }
+                        if (legendHtml && !label.querySelector('.legend-in-control')) {
+                            label.insertAdjacentHTML('beforeend', legendHtml);
+                        }
+                    }
+                });
+            }, 500); // Timeout untuk memastikan DOM siap
+        }
+
+    </script>
+</body>
+</html>
